@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartATM Card Generator</title>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-header">
+            <header>SmartATM Card Generator</header>
+        </div>
+
+        <form id="cardForm">
+            <div class="input-box"> 
+                <input type="text" class="input-field" id="name" name="name" placeholder="Full Name" autocomplete="off" required>
+            </div>
+            
+            <div class="input-box"> 
+                
+                <input type="text" class="input-field" id="ac_no" name="ac_no" placeholder="Account Number" pattern="[0-9]{10,}" inputmode="numeric" title="Account number must be 10 or more digits." autocomplete="off" required>
+            </div>
+            
+            <div class="input-box"> 
+                <select class="input-field" id="card_type" name="card_type" required>
+                    
+                    <option value="" disabled selected>Select Card Type</option>
+                    <option value="VISA">Visa</option>
+                    <option value="MASTERCARD">Mastercard</option>
+                    <option value="RUPAY">Rupay</option>
+                </select>
+            </div>
+            
+            <div class="input-submit">
+               
+                <button type="submit" class="submit-btn">Generate Card</button>
+            </div>
+        </form>
+    </div> 
+
+    <div id="popup-overlay">
+        <div id="popup-content">
+            <div id="loading-area">
+                <h3>Generating Card Details...</h3>
+                     <img src="./img/Loadin_Png.gif" alt="Loading Spinner"> 
+            </div>
+            
+            <div id="result-area">
+                <h3>✅ Generation Complete!</h3>
+                <p><strong>Card No:</strong> <span id="card-no"></span></p>
+                <p><strong>Expiry Month:</strong> <span id="expiry-month"></span></p>
+                <p><strong>Expiry Year:</strong> <span id="expiry-year"></span></p>
+                <p><strong>CVV:</strong> <span id="cvv"></span></p>
+                <button id="close-popup">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // --- JAVASCRIPT FOR FORM SUBMISSION AND POPUP ---
+
+    // Get elements once
+    const cardForm = document.getElementById('cardForm');
+    const popupOverlay = document.getElementById('popup-overlay');
+    const loadingArea = document.getElementById('loading-area');
+    const resultArea = document.getElementById('result-area');
+    const closeButton = document.getElementById('close-popup');
+
+    // Define the minimum loading time in milliseconds
+    const MIN_LOADING_TIME = 5000; 
+
+    // Utility to show the loading screen
+    function showLoadingPopup() {
+        popupOverlay.style.display = 'flex'; 
+        loadingArea.style.display = 'block'; 
+        resultArea.style.display = 'none'; 
+    }
+
+    // Utility to display the results in the popup
+    function showResults(data) {
+        // Populate the result spans immediately
+        document.getElementById('card-no').textContent = data.card_no;
+        document.getElementById('expiry-month').textContent = String(data.month).padStart(2, '0');
+        document.getElementById('expiry-year').textContent = data.year;
+        document.getElementById('cvv').textContent = data.cvv;
+        
+        // Hide loading, show results
+        loadingArea.style.display = 'none';
+        resultArea.style.display = 'block';
+    }
+
+    // Event listener to close the popup
+    closeButton.addEventListener('click', function() {
+        popupOverlay.style.display = 'none';
+    });
+
+    // Main submission handler
+    cardForm.addEventListener('submit', function(event) {
+        event.preventDefault(); // Stop default form submission
+
+        showLoadingPopup();
+
+        const name = document.getElementById('name').value;
+        const acNo = document.getElementById('ac_no').value;
+        const cardType = document.getElementById('card_type').value;
+
+        const payload = {
+            name: name,
+            ac_no: parseInt(acNo, 10), 
+            card_type: cardType
+        };
+
+        // Record the start time of the request
+        const startTime = Date.now();
+        
+        fetch('http://localhost:8080/generate_No', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(response => {
+            if (!response.ok) {
+                // If there's an HTTP error, we can still use the timeout logic 
+                // but we should proceed directly to error display (or handle timeout first).
+                // We'll proceed to catch block which handles the error display.
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json(); 
+        })
+        .then(data => {
+            // Calculate time elapsed since request started
+            const elapsedTime = Date.now() - startTime;
+            
+            // Calculate remaining time needed to meet the 3-second minimum
+            const remainingTime = Math.max(0, MIN_LOADING_TIME - elapsedTime);
+
+            // Wait for the remaining time before showing results
+            setTimeout(() => {
+                showResults(data); 
+            }, remainingTime);
+            
+        })
+        .catch(error => {
+            // Handle connection and fetch errors
+            console.error('Submission failed:', error);
+            
+            // Calculate remaining time needed for the error message
+            const elapsedTime = Date.now() - startTime;
+            const remainingTime = Math.max(0, MIN_LOADING_TIME - elapsedTime);
+
+            setTimeout(() => {
+                loadingArea.innerHTML = `<h3>❌ Error!</h3><p>Could not connect to server or request failed.</p><button id="close-popup-error">Close</button>`;
+                document.getElementById('close-popup-error').addEventListener('click', () => popupOverlay.style.display = 'none');
+                loadingArea.style.display = 'block'; 
+                resultArea.style.display = 'none'; 
+            }, remainingTime);
+        });
+    });
+</script>
+</body>
+</html>

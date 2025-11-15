@@ -6,72 +6,69 @@ import com.ATM.SmartATM.Repository.AtmRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+
 @Service
 public class ATM_Service {
 
     @Autowired
-    CardGeneration CG;
-
-    @Autowired
     AtmRepo atmRepo;
 
-    private Long[] arr;
+    @Autowired
+    CardGeneration CG;
 
     public CardDetails generateDetails(String name, long acNo, String cardType) {
 
-        name = name.toUpperCase();
-        char ch = name.charAt(0);
-        switch (ch){
-            case 'V' :{
-                arr = CG.Visa(4,acNo);
+        long[] arr =  new long[4];
+
+        switch (cardType.toUpperCase()){
+            case "VISA" :{
+                CG.Visa(arr,4,acNo);
                 break;
             }
-            case 'M' : {
-                arr = CG.MasterCard(51,acNo);
+            case "MASTERCARD" : {
+                CG.MasterCard(arr,51,acNo);
                 break;
             }
-            case 'R' : {
-                arr = CG.Rupay(36,acNo);
+            case "RUPAY" : {
+                CG.Rupay(arr,36,acNo);
                 break;
             }
-            default:  break;
+            default:  {
+                throw new IllegalArgumentException("Unsupported card type: " + cardType);
+            }
         }
-        arr[0] = luhn_Alg(arr[0]);
+        arr[0] = generateLuhnValidatedCardNo(arr[0]);
+        arr[0] = generateLuhnValidatedCardNo(arr[0]);
+        arr[0] = generateLuhnValidatedCardNo(arr[0]);
+
         CardDetails cd = new CardDetails();
         cd.setName(name);
         cd.setAc_no(acNo);
+        cd.setCard_type(cardType);
         cd.setCvv(arr[3]);
         cd.setYear(arr[2]);
         cd.setMonth(arr[1]);
         cd.setCard_no(arr[0]);
-        return atmRepo.save(cd);
+        atmRepo.save(cd);
+        return cd;
     }
-    public long luhn_Alg(long num){
-        StringBuilder sb = new StringBuilder(String.valueOf(num));
-        int luhn = 0;
-        int len = sb.length();
-        for(int i=0;i<len;i++){
-            char c = sb.charAt(i);
-            int n = Integer.parseInt(String.valueOf(c));
-            if(i%2==0){
-                luhn += single(n*2);
-            }
-            else{
-                luhn += n;
-            }
-        }
-        num = (num * 100 ) + luhn;
-        return num;
-    }
-    public int single(int n){
-        if(n<10){
-            return n;
-        }
+    public long generateLuhnValidatedCardNo(long baseNum) {
+        String tempNumStr = String.valueOf(baseNum) + "0";
         int sum = 0;
-        while(n !=0){
-            sum += n%10;
-            n/=10;
+        int length = tempNumStr.length();
+        for (int i = length - 1; i >= 0; i--) {
+            int digit = tempNumStr.charAt(i) - '0';
+            if ((length - 1 - i) % 2 == 1) {
+                digit *= 2;
+            }
+            sum += (digit > 9) ? (digit - 9) : digit;
         }
-        return single(sum);
+        int checkDigit = sum  % 10;
+        sum/=10;
+        baseNum = (baseNum*10) + checkDigit;
+        int single = sum%10;
+
+        return (baseNum * 10) + single;
     }
 }

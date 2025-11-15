@@ -1,28 +1,21 @@
 package com.ATM.SmartATM.Controller;
 
 
+import com.ATM.SmartATM.Model.CardDetails;
 import com.ATM.SmartATM.Service.ATM_Service;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@CrossOrigin(origins="http://127.0.0.1:5500")
 public class MainController {
 
     @Autowired
     ATM_Service atmService;
 
     @PostMapping("/generate_No")
-    public String getDetails(@RequestParam String name,
-                           @RequestParam long ac_no,
-                           @RequestParam String card_type
-                           )
+    public CardDetails getDetails(@RequestBody CardDetails cd)
     {
-
-        atmService.generateDetails(name, ac_no, card_type);
-        return "Added Sucessfully";
-
+        return atmService.generateDetails(cd.getName(), cd.getAc_no(), cd.getCard_type());
     }
-
 }

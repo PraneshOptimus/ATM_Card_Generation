@@ -1,0 +1,183 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif
+}
+body{
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background-image: url("/img/Background_Image.jpg");
+    background-position: center;
+    backdrop-filter: blur(5px);
+}
+.login-box{
+    border: solid 1px;
+    background: #fdfdfd;
+    border-radius: 25px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    width: 440px;
+    height: 480px;
+    padding: 30px;
+    opacity:0.5;
+    
+}
+.login-box:hover{
+    opacity: 0.8;
+    transform : scale(1.05,1.05);
+}
+.login-header{
+    text-align: center;
+    margin: 20px 0 40px 0;
+}
+.login-header header{
+    color: #00ffd0;
+    font-size: 30px;
+    font-weight: 600;
+}
+.input-box .input-field{
+    width: 100%;
+    height: 60px;
+    font-size: 17px;
+    padding: 0 25px;
+    margin-bottom: 15px;
+    border-radius: 30px;
+    border: none;
+    box-shadow: 0px 5px 10px 1px rgba(0, 0 ,0, 0.1);
+    outline: none;
+    transition: .3s;
+}
+::placeholder{
+    font-weight: 500;
+    color: #222;
+}
+.input-field:focus{
+    width:105%;
+}
+a:hover{
+    text-decoration: underline;
+}
+section a{
+    color: #555;
+}
+.input-submit{
+    position: relative;
+}
+.submit-btn{
+    width: 100%;
+    height: 60px;
+    background: #00ffd0;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: .3s;
+}
+.input-submit label{
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    color: #fff;
+    -webkit-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+        transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+.submit-btn:hover{
+    background: #00a2ff;
+    transform: scale(1.05,1);
+}
+/* POPUP OVERLAY STYLES */
+#popup-overlay {
+    /* Hidden by default; JavaScript sets display: flex; to show it */
+    display: none; 
+    
+    /* Full screen coverage, fixed position */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    /* Dark, transparent background to dim the main page */
+    background-color: rgba(0, 0, 0, 0.6); 
+    
+    /* Center the content horizontally and vertically */
+    justify-content: center;
+    align-items: center;
+    
+    /* Ensure it is on top of everything else */
+    z-index: 1000; 
+}
+
+/* POPUP CONTENT BOX */
+#popup-content {
+    background: #ffffff;
+    padding: 30px 40px;
+    border-radius: 10px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    width: 100%;
+    max-width: 350px;
+    animation: fadeIn 0.3s ease-out; /* Optional smooth entrance */
+}
+
+/* Keyframes for optional fade-in effect */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* LOADING AREA STYLES */
+#loading-area img {
+    width: 50px; /* Adjust if your GIF is a different size */
+    height: 50px;
+    margin: 20px 0;
+}
+
+/* RESULT AREA STYLES */
+#result-area {
+    /* Initially hidden, JS controls visibility */
+    display: none; 
+}
+
+#result-area h3 {
+    color: #28a745; /* Success Green */
+    margin-bottom: 20px;
+}
+
+#result-area p {
+    text-align: left;
+    margin: 10px 0;
+    font-size: 1.1em;
+    border-bottom: 1px dashed #eee;
+    padding-bottom: 5px;
+}
+
+#result-area strong {
+    min-width: 120px; /* Aligns the labels (Card No, Expiry, etc.) */
+    display: inline-block;
+    font-weight: 600;
+    color: #333;
+}
+
+#close-popup {
+    margin-top: 25px;
+    padding: 10px 20px;
+    background-color: #007bff; 
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#close-popup:hover {
+    background-color: #0056b3;
+}
